@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Delivery User Flow - Final</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh;overflow-x:auto}
+.container{padding:20px;min-width:1300px}
+h1{text-align:center;padding:20px;font-size:24px;color:#58a6ff}
+.subtitle{text-align:center;color:#8b949e;margin-bottom:30px;font-size:14px}
+.flow-container{position:relative;display:flex;justify-content:center;gap:50px;padding:20px}
+.branch{display:flex;flex-direction:column;align-items:center;gap:8px}
+.branch-title{font-weight:600;padding:8px 16px;border-radius:8px;margin-bottom:10px;font-size:13px;text-transform:uppercase;letter-spacing:1px}
+.cancel-branch .branch-title{background:rgba(241,80,83,0.2);color:#F15053;border:1px solid #F15053}
+.main-branch .branch-title{background:rgba(63,185,80,0.2);color:#3fb950;border:1px solid #3fb950}
+.delay-branch .branch-title{background:rgba(255,157,67,0.2);color:#FF9D43;border:1px solid #FF9D43}
+.node{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:10px;cursor:pointer;transition:all 0.2s;min-width:220px;border:2px solid transparent;position:relative}
+.node:hover{transform:scale(1.05);box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+.node .icon{font-size:20px}
+.node .code{font-weight:700;font-size:12px;opacity:0.8}
+.node .name{font-size:13px;flex:1}
+.node.green{background:rgba(63,185,80,0.15);border-color:#3fb950;color:#3fb950}
+.node.orange{background:rgba(255,157,67,0.15);border-color:#FF9D43;color:#FF9D43}
+.node.purple{background:rgba(138,83,182,0.15);border-color:#8A53B6;color:#8A53B6}
+.node.red{background:rgba(241,80,83,0.15);border-color:#F15053;color:#F15053}
+.node.blue{background:rgba(32,50,144,0.25);border-color:#4a6cf7;color:#7aa2f7}
+.node.violet{background:rgba(80,76,205,0.15);border-color:#504CCD;color:#a9a5ff}
+.node.yellow{background:rgba(240,173,78,0.1);border-color:#f0ad4e;border-style:dashed;color:#f0ad4e}
+.node.teal{background:rgba(56,178,172,0.15);border-color:#38b2ac;color:#38b2ac}
+.connector{width:2px;height:20px;background:#30363d}
+.connector.green{background:#3fb950}
+.connector.orange{background:#FF9D43}
+.connector.red{background:#F15053}
+.connector.blue{background:#4a6cf7}
+.arrow{color:#30363d;font-size:12px}
+.split-container{display:flex;gap:15px;margin-top:8px}
+.split-item{display:flex;flex-direction:column;align-items:center;gap:8px}
+.branch-label{font-size:11px;color:#8b949e;padding:4px 8px;background:#21262d;border-radius:4px;margin:5px 0}
+.special-badge{position:absolute;top:-8px;right:-8px;font-size:9px;padding:2px 6px;border-radius:10px;font-weight:700}
+.badge-fullscreen{background:#8A53B6;color:#fff}
+.badge-promo{background:#f0ad4e;color:#000}
+.badge-attr54{background:#238636;color:#fff}
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);z-index:1000;justify-content:center;align-items:center;padding:20px}
+.modal-overlay.active{display:flex}
+.modal{background:#161b22;border:1px solid #30363d;border-radius:16px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;position:relative}
+.modal-header{padding:20px;border-bottom:1px solid #30363d;display:flex;align-items:center;gap:15px}
+.modal-header .icon{font-size:32px}
+.modal-header .info{flex:1}
+.modal-header .code{font-size:20px;font-weight:700}
+.modal-header .name{font-size:14px;color:#8b949e}
+.modal-close{background:none;border:none;color:#8b949e;font-size:24px;cursor:pointer;padding:5px}
+.modal-close:hover{color:#e6edf3}
+.modal-body{padding:20px}
+.modal-section{margin-bottom:20px}
+.modal-section h4{font-size:12px;text-transform:uppercase;color:#8b949e;margin-bottom:8px;letter-spacing:1px}
+.modal-section .content{background:#0d1117;padding:12px;border-radius:8px;font-size:13px;line-height:1.6}
+.modal-section .push{background:#1c3a2e;border-left:3px solid #3fb950;padding:10px 12px;border-radius:0 8px 8px 0}
+.modal-section .text{white-space:pre-wrap}
+.placeholder{display:inline-block;background:#30363d;padding:2px 8px;border-radius:4px;margin:2px;font-family:monospace;font-size:12px}
+.button-item{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#21262d;border-radius:6px;margin-bottom:6px}
+.button-item .label{flex:1}
+.button-item .action{font-size:11px;color:#58a6ff;font-family:monospace}
+.attributes{display:flex;flex-wrap:wrap;gap:8px}
+.attr{padding:6px 12px;border-radius:6px;font-size:12px}
+.attr.active{background:#238636;color:#fff}
+.attr.inactive{background:#21262d;color:#8b949e}
+.color-indicator{display:flex;align-items:center;gap:10px}
+.color-box{width:24px;height:24px;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;padding:30px;background:#161b22;margin-top:30px;border-radius:12px}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:13px}
+.legend-color{width:16px;height:16px;border-radius:4px}
+.horizontal-split{display:flex;justify-content:center;gap:20px;width:100%}
+.sub-branch{display:flex;flex-direction:column;align-items:center;gap:8px}
+.note-box{font-size:11px;color:#8b949e;background:#21262d;padding:6px 10px;border-radius:6px;margin-top:4px;max-width:200px;text-align:center}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🛒 Market Delivery User Flow</h1>
+<p class="subtitle">Натисніть на будь-який елемент для перегляду детальної інформації (івенти, кнопки, атрибути)</p>
+
+<div class="flow-container">
+<!-- CANCEL BRANCH -->
+<div class="branch cancel-branch">
+<div class="branch-title">❌ Скасування</div>
+<div class="branch-label">ПРИЧИНА / ТИП</div>
+
+<div class="node red" data-code="K18556" onclick="showModal('K18556')">
+<span class="icon">🎁</span>
+<span class="code">K18556</span>
+<span class="name">Компенсація кешбек</span>
+</div>
+<div class="note-box">Нарахування кешбеку як компенсація</div>
+<div class="connector red"></div>
+
+<div class="node orange" data-code="K16693" onclick="showModal('K16693')">
+<span class="icon">🏪</span>
+<span class="code">K16693</span>
+<span class="name">Скасовано партнером</span>
+</div>
+<div class="note-box">Партнер скасував замовлення</div>
+<div class="connector"></div>
+
+<div class="node blue" data-code="K18022" onclick="showModal('K18022')">
+<span class="icon">Ⓜ️</span>
+<span class="code">K18022</span>
+<span class="name">Скасовано monomarket</span>
+</div>
+<div class="note-box">Без називання причини</div>
+<div class="connector"></div>
+
+<div class="node blue" data-code="K18178" onclick="showModal('K18178')">
+<span class="icon">📭</span>
+<span class="code">K18178</span>
+<span class="name">Немає в наявності</span>
+</div>
+<div class="note-box">Товару немає на складі</div>
+<div class="connector"></div>
+
+<div class="node blue" style="pointer-events:none">
+<span class="icon">💵</span>
+<span class="name">Кошти повернуто</span>
+</div>
+</div>
+
+<!-- MAIN BRANCH -->
+<div class="branch main-branch">
+<div class="branch-title">✅ Основний шлях</div>
+
+<div class="node yellow" style="pointer-events:none">
+<span class="icon">🆕</span>
+<span class="name">START: Замовлення створено</span>
+</div>
+<div class="connector green"></div>
+
+<div class="node green" data-code="K18505" onclick="showModal('K18505')">
+<span class="icon">✅</span>
+<span class="code">K18505</span>
+<span class="name">Підтверджено</span>
+<span class="special-badge badge-attr54">attr54</span>
+</div>
+<div class="connector green"></div>
+
+<div class="node green" data-code="K18616" onclick="showModal('K18616')">
+<span class="icon">📦</span>
+<span class="code">K18616</span>
+<span class="name">Товар пакується</span>
+<span class="special-badge badge-attr54">attr54</span>
+</div>
+<div class="connector green"></div>
+
+<div class="node green" data-code="K18617" onclick="showModal('K18617')">
+<span class="icon">🚚</span>
+<span class="code">K18617</span>
+<span class="name">Товар їде до вас</span>
+<span class="special-badge badge-attr54">attr54</span>
+</div>
+<div class="connector green"></div>
+
+<div class="node yellow" style="pointer-events:none">
+<span class="icon">⚠️</span>
+<span class="name">GAP: Прибув у місто</span>
+</div>
+<div class="connector green"></div>
+
+<div class="node green" data-code="K18618" onclick="showModal('K18618')">
+<span class="icon">📮</span>
+<span class="code">K18618</span>
+<span class="name">Чекає на пошті</span>
+<span class="special-badge badge-attr54">attr54</span>
+</div>
+<div class="connector"></div>
+
+<div class="branch-label">⚠️ ОСТАННІЙ ДЕНЬ</div>
+<div class="horizontal-split">
+<div class="sub-branch">
+<div class="node red" data-code="K17579" onclick="showModal('K17579')">
+<span class="icon">⚠️</span>
+<span class="code">K17579</span>
+<span class="name" style="font-size:11px">Останній день</span>
+</div>
+</div>
+<div class="sub-branch">
+<div class="node violet" data-code="K18219" onclick="showModal('K18219')">
+<span class="icon">📍</span>
+<span class="code">K18219</span>
+<span class="name" style="font-size:11px">з відділенням</span>
+</div>
+</div>
+<div class="sub-branch">
+<div class="node violet" data-code="K18333" onclick="showModal('K18333')">
+<span class="icon">❓</span>
+<span class="code">K18333</span>
+<span class="name" style="font-size:11px">без відділення</span>
+</div>
+</div>
+</div>
+<div class="connector"></div>
+
+<div class="horizontal-split">
+<div class="sub-branch">
+<div class="node green" style="pointer-events:none">
+<span class="icon">✅</span>
+<span class="name">Забрав</span>
+</div>
+<div class="connector green"></div>
+<div class="node yellow" style="pointer-events:none">
+<span class="icon">🎉</span>
+<span class="name">GAP: Дякуємо!</span>
+</div>
+</div>
+<div class="sub-branch">
+<div class="node red" data-code="K18620" onclick="showModal('K18620')">
+<span class="icon">🔄</span>
+<span class="code">K18620</span>
+<span class="name">Повернуто</span>
+<span class="special-badge badge-attr54">attr54</span>
+</div>
+<div class="connector"></div>
+<div class="branch-label">💵 ПОВЕРНЕННЯ</div>
+<div class="node blue" data-code="K17958" onclick="showModal('K17958')">
+<span class="icon">💵</span>
+<span class="code">K17958</span>
+<span class="name" style="font-size:11px">Повна оплата</span>
+</div>
+<div class="connector"></div>
+<div class="node blue" data-code="K17959" onclick="showModal('K17959')">
+<span class="icon">💳</span>
+<span class="code">K17959</span>
+<span class="name" style="font-size:11px">Частинами</span>
+</div>
+</div>
+</div>
+</div>
+
+<!-- DELAY BRANCH -->
+<div class="branch delay-branch">
+<div class="branch-title">⏰ Затримки</div>
+<div class="branch-label">ЕСКАЛАЦІЯ</div>
+
+<div class="node orange" data-code="K16638" onclick="showModal('K16638')">
+<span class="icon">🏪</span>
+<span class="code">K16638</span>
+<span class="name">Затримка (партнер)</span>
+</div>
+<div class="note-box">Вказано назву партнера</div>
+<div class="connector orange"></div>
+
+<div class="node orange" data-code="K17324" onclick="showModal('K17324')">
+<span class="icon">⏰</span>
+<span class="code">K17324</span>
+<span class="name">Затримка (без партнера)</span>
+</div>
+<div class="note-box">Без назви партнера</div>
+<div class="connector orange"></div>
+
+<div class="node orange" data-code="K18200" onclick="showModal('K18200')">
+<span class="icon">💬</span>
+<span class="code">K18200</span>
+<span class="name">Затримка → підтримка</span>
+</div>
+<div class="note-box">Кнопка "В підтримку" замість "Скасувати"</div>
+<div class="connector orange"></div>
+
+<div class="branch-label">🔄 ПОВТОРНА</div>
+<div class="node purple" data-code="K18711" onclick="showModal('K18711')">
+<span class="icon">🎁</span>
+<span class="code">K18711</span>
+<span class="name">+ ПРОМОКОД</span>
+<span class="special-badge badge-fullscreen">FULLSCREEN</span>
+</div>
+<div class="note-box">FULLSCREEN з промокодом як вибачення</div>
+</div>
+</div>
+
+<div class="legend">
+<div class="legend-item"><div class="legend-color" style="background:#3fb950"></div>Happy Path</div>
+<div class="legend-item"><div class="legend-color" style="background:#FF9D43"></div>Затримки</div>
+<div class="legend-item"><div class="legend-color" style="background:#8A53B6"></div>Спеціальні (промо)</div>
+<div class="legend-item"><div class="legend-color" style="background:#F15053"></div>Останній день / Повернення</div>
+<div class="legend-item"><div class="legend-color" style="background:#4a6cf7"></div>Скасування / Рефанд</div>
+<div class="legend-item"><div class="legend-color" style="background:#504CCD"></div>З деталями відділення</div>
+<div class="legend-item"><div class="legend-color" style="background:#f0ad4e;border:2px dashed #f0ad4e"></div>GAP (відсутній івент)</div>
+</div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+<div class="modal" onclick="event.stopPropagation()">
+<div class="modal-header" id="modalHeader">
+<span class="icon" id="modalIcon">📦</span>
+<div class="info">
+<div class="code" id="modalCode">K18505</div>
+<div class="name" id="modalName">Назва події</div>
+</div>
+<button class="modal-close" onclick="closeModal()">&times;</button>
+</div>
+<div class="modal-body" id="modalBody"></div>
+</div>
+</div>
+
+<script>
+const eventsData = {
+"K18505":{"code":"K18505","name":"Підтверджене замовлення","stage":"order","push":"Вже готується до відправлення","text":"","buttons":[],"placeholders":[],"color":"#3fb950","attr_52":"/market/dl/rSUeKW","attr_54":true,"icon":"✅"},
+"K18616":{"code":"K18616","name":"🛒 Товар пакується","stage":"processing","push":"Ми сповістимо, коли вирушить до вас","text":"","buttons":[],"placeholders":[],"color":"#3fb950","attr_52":"/market/dl/rSUeKW","attr_54":true,"icon":"📦"},
+"K18617":{"code":"K18617","name":"🛒 Товар їде до вас","stage":"shipping","push":"Доставиться до {{1000}}","text":"","buttons":[],"placeholders":["{{1000}} дата доставки"],"color":"#3fb950","attr_54":true,"icon":"🚚"},
+"K18618":{"code":"K18618","name":"Товар чекає на пошті","stage":"waiting","push":"Зберігатиметься там до {{1000}}","text":"","buttons":[],"placeholders":["{{1000}} дата"],"color":"#3fb950","attr_54":true,"icon":"📮"},
+"K17579":{"code":"K17579","name":"Останній день на НП","stage":"lastday","push":"Замовлення на Новій Пошті","text":"{{IMOTCH}}, ваше замовлення {{1000}} із магазину {{1001}} залишається у відділенні НП останній день. Заберіть його до завтра, або товар повернеться до магазину.","buttons":["У підтримку → /more/support","Зрозуміло → close"],"placeholders":["{{IMOTCH}} імʼя","{{1000}} товар","{{1001}} магазин"],"color":"#F15053","icon":"⚠️"},
+"K18219":{"code":"K18219","name":"Останній день (з відділенням)","stage":"lastday","push":"Бо він завтра поїде назад","text":"{{IMOTCH}}, на Новій пошті {{1002}} на вас чекає товар із monoмаркету. Заберіть його сьогодні, бо завтра він повернеться до магазину. Товар: {{1000}}, ціна: {{1001}} ₴","buttons":["Зрозуміло → close"],"placeholders":["{{IMOTCH}} імʼя","{{1000}} товар","{{1001}} ціна","{{1002}} відділення НП"],"color":"#504CCD","icon":"📍"},
+"K18333":{"code":"K18333","name":"Останній день (без відділення)","stage":"lastday","push":"Бо він завтра поїде назад","text":"Аналогічний K18219, але без номера відділення","buttons":["Зрозуміло → close"],"placeholders":["{{IMOTCH}} імʼя","{{1000}} товар","{{1001}} ціна"],"color":"#504CCD","icon":"❓"},
+"K16638":{"code":"K16638","name":"Затримка (з партнером)","stage":"delay","push":"Товар відправлять {{1000}}","text":"{{IMOTCH}}, у {{1002}} виникли затримки. Тому, на жаль, товар {{1001}} відправлять трохи пізніше — {{1000}}. Якщо це запізно, можете скасувати замовлення та повернути гроші.","buttons":["Скасувати замовлення → /market/dl/rSUeKW","Зрозуміло → close"],"placeholders":["{{IMOTCH}} імʼя","{{1000}} нова дата","{{1001}} назва товару","{{1002}} назва партнера"],"color":"#FF9D43","attr_54":false,"icon":"🏪"},
+"K17324":{"code":"K17324","name":"Затримка (без партнера)","stage":"delay","push":"Товар відправлять {{1000}}","text":"{{IMOTCH}}, у магазині виникли затримки, тому товар {{1001}} відправлять трохи пізніше — {{1000}}. Якщо це запізно, ви можете скасувати замовлення та повернути гроші.","buttons":["Скасувати замовлення → /market/dl/rSUeKW","Зрозуміло → close"],"placeholders":["{{IMOTCH}} імʼя","{{1000}} нова дата","{{1001}} назва товару"],"color":"#FF9D43","icon":"⏰"},
+"K18200":{"code":"K18200","name":"Затримка (з товаром, підтримка)","stage":"delay","push":"Нова дата відправки — {{1000}}","text":"{{IMOTCH}}, на жаль, відправлення вашого товару {{1001}} тимчасово затримується. Нова дата відправки — {{1000}}. Якщо для вас це вже запізно, ви можете звернутися в підтримку, щоб скасувати замовлення та повернути гроші.","buttons":["Написати в підтримку → /more/support","Зрозуміло → close"],"placeholders":["{{IMOTCH}} імʼя","{{1000}} нова дата","{{1001}} назва товару"],"color":"#FF9D43","icon":"💬"},
+"K18711":{"code":"K18711","name":"Повторна затримка + ПРОМОКОД","stage":"delay","push":"Вибачення за затримку замовлення","text":"{{IMOTCH}}, нам дуже незручно, але відправка {{1002}} затримається ще раз. Нова дата відправки — {{1003}}. Як вибачення, даруємо вам промокод на {{1000}} грн знижки на маркеті. Максимальна знижка — 20% від суми кошика. Дійсний до {{1001}} включно.","buttons":["Скасувати замовлення → mbnk.app/market/dl/rSUeKW","Зрозуміло → close"],"placeholders":["{{IMOTCH}} імʼя","{{1000}} сума знижки","{{1001}} дата закінчення промо","{{1002}} назва товару","{{1003}} нова дата відправки"],"color":"#8A53B6","fullscreen":true,"promo":true,"icon":"🎁"},
+"K18556":{"code":"K18556","name":"Компенсація кешбеку","stage":"compensation","push":"{{1000}} грн кешбеку","text":"Нарахування кешбеку на рахунок як компенсація за незручності. Причина: {{1003}}","buttons":[],"placeholders":["{{1000}} сума кешбеку","{{1003}} причина"],"color":"#F15053","attr_54":true,"icon":"🎁"},
+"K16693":{"code":"K16693","name":"Скасування партнером","stage":"cancel","push":"Кошти вже повернені на вашу {{1000}} картку","text":"{{IMOTCH}}, ваше замовлення {{1001}} у партнера {{1002}} скасовано. Кошти вже повернені на вашу {{1000}} картку. Чекатимемо на ваше повернення і сподіваємося, що наступний товар підійде краще!","buttons":["Написати в підтримку → /more/support","Зрозуміло → close"],"placeholders":["{{IMOTCH}} імʼя","{{1000}} тип картки","{{1001}} назва товару","{{1002}} назва партнера"],"color":"#FF9D43","icon":"🏪"},
+"K18022":{"code":"K18022","name":"Скасування monomarket (без причини)","stage":"cancel","push":"Гроші повернуться протягом дня","text":"{{IMOTCH}}, ми скасували ваше замовлення на monoмаркеті. Гроші повернуться на картку протягом дня. Товар: {{1000}}, ціна: {{1001}} грн. Раптом залишились питання — пишіть у підтримку.","buttons":["Написати у підтримку → /more/support","Зрозуміло → close"],"placeholders":["{{IMOTCH}} імʼя","{{1000}} назва товару","{{1001}} ціна"],"color":"#203290","note":"Скасування без називання причини","icon":"Ⓜ️"},
+"K18178":{"code":"K18178","name":"Скасування (немає в наявності)","stage":"cancel","push":"Гроші повернуться протягом дня","text":"{{IMOTCH}}, ми скасували ваше замовлення на monoмаркеті. На жаль, товару немає в наявності. Гроші повернуться на картку протягом дня. Товар: {{1000}}, ціна: {{1001}} грн.","buttons":["Написати у підтримку → /more/support","Зрозуміло → close"],"placeholders":["{{IMOTCH}} імʼя","{{1000}} назва товару","{{1001}} ціна"],"color":"#203290","icon":"📭"},
+"K18620":{"code":"K18620","name":"🛒 Товар повернуто","stage":"returned","push":"Гроші теж скоро повернуться","text":"Товар повернувся до магазину після закінчення терміну зберігання на пошті.","buttons":[],"placeholders":[],"color":"#F15053","attr_54":true,"icon":"🔄"},
+"K17958":{"code":"K17958","name":"Повернення (повна оплата)","stage":"refund","push":"Сьогодні на картку надійде {{1000}} грн","text":"{{IMOTCH}}, магазин {{1001}} підтвердив повернення. Гроші, списані за цей товар, сьогодні надійдуть на картку. Товар: {{1002}}, ціна: {{1003}} грн.","buttons":["Написати в підтримку → /more/support","Зрозуміло → close"],"placeholders":["{{IMOTCH}} імʼя","{{1000}} сума","{{1001}} магазин","{{1002}} товар","{{1003}} ціна"],"color":"#203290","icon":"💵"},
+"K17959":{"code":"K17959","name":"Повернення (оплата частинами)","stage":"refund","push":"Сьогодні на картку надійдуть гроші","text":"{{IMOTCH}}, магазин {{1001}} підтвердив повернення. Гроші, списані за цей товар, сьогодні надійдуть на картку. Товар: {{1002}}, ціна: {{1003}} грн.","buttons":["Написати в підтримку → /more/support","Зрозуміло → close"],"placeholders":["{{IMOTCH}} імʼя","{{1001}} магазин","{{1002}} товар","{{1003}} ціна"],"color":"#203290","icon":"💳"}
+};
+
+const stageLabels={"order":"📋 Замовлення","processing":"⚙️ Обробка","shipping":"🚚 Доставка","waiting":"📮 Очікування на пошті","lastday":"⚠️ Останній день","delay":"⏰ Затримка","cancel":"❌ Скасування","returned":"🔄 Повернення товару","refund":"💵 Повернення коштів","compensation":"🎁 Компенсація"};
+
+function showModal(code){
+const e=eventsData[code];
+if(!e)return;
+document.getElementById('modalCode').textContent=e.code;
+document.getElementById('modalName').textContent=e.name;
+document.getElementById('modalIcon').textContent=e.icon||'📦';
+document.getElementById('modalHeader').style.borderLeftColor=e.color;
+document.getElementById('modalHeader').style.borderLeftWidth='4px';
+document.getElementById('modalHeader').style.borderLeftStyle='solid';
+
+let html=`<div class="modal-section"><h4>📍 Етап</h4><div class="content">${stageLabels[e.stage]||e.stage}</div></div>`;
+html+=`<div class="modal-section"><h4>🔔 Push-повідомлення</h4><div class="content push">${e.push||'—'}</div></div>`;
+if(e.text){html+=`<div class="modal-section"><h4>📝 Текст в додатку</h4><div class="content text">${e.text}</div></div>`;}
+if(e.note){html+=`<div class="modal-section"><h4>📌 Примітка</h4><div class="content">${e.note}</div></div>`;}
+if(e.buttons&&e.buttons.length){
+html+=`<div class="modal-section"><h4>🔘 Кнопки</h4><div class="content">`;
+e.buttons.forEach(b=>{const[label,action]=b.split(' → ');html+=`<div class="button-item"><span class="label">${label}</span><span class="action">${action||''}</span></div>`;});
+html+=`</div></div>`;
+}
+if(e.placeholders&&e.placeholders.length){
+html+=`<div class="modal-section"><h4>🔣 Плейсхолдери</h4><div class="content">`;
+e.placeholders.forEach(p=>{html+=`<span class="placeholder">${p}</span> `;});
+html+=`</div></div>`;
+}
+html+=`<div class="modal-section"><h4>🎨 Колір / Атрибути</h4><div class="content"><div class="color-indicator"><div class="color-box" style="background:${e.color}"></div><span>${e.color}</span></div><div class="attributes" style="margin-top:12px">`;
+if(e.attr_54 !== undefined){
+html+=`<span class="attr ${e.attr_54?'active':'inactive'}">attr_54: ${e.attr_54?'✓ Сховати у виписці':'✗ Показувати'}</span>`;
+}
+if(e.attr_52){html+=`<span class="attr active">attr_52: ${e.attr_52}</span>`;}
+if(e.fullscreen){html+=`<span class="attr active" style="background:#8A53B6">🖥️ FULLSCREEN</span>`;}
+if(e.promo){html+=`<span class="attr active" style="background:#f0ad4e;color:#000">🎫 PROMO</span>`;}
+html+=`</div></div></div>`;
+
+document.getElementById('modalBody').innerHTML=html;
+document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal(e){
+if(!e||e.target.id==='modalOverlay'){document.getElementById('modalOverlay').classList.remove('active');}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+
+<script>
+  window.__AIDA_ARTIFACT_READY = false;
+  const __aidaReady = async () => {
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    window.__AIDA_ARTIFACT_READY = true;
+  };
+  if (document.readyState === 'complete') {
+    __aidaReady();
+  } else {
+    window.addEventListener('load', () => { __aidaReady(); }, { once: true });
+  }
+</script></body>
+</html>
